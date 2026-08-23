@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Numarasa Notes</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<meta name="theme-color" content="#1F3D2E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+  :root{
+    --hijau-tua:#1F3D2E;
+    --hijau-gelap2:#16302A;
+    --krem:#FBF6ED;
+    --krem2:#F2EAD8;
+    --emas:#C9972E;
+    --emas-muda:#E4B75A;
+    --coklat:#3A2E22;
+    --merah-nota:#A8402F;
+    --garis:#D9CBA8;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--krem);
+    color:var(--coklat);
+    font-family:'Space Grotesk',sans-serif;
+    padding-bottom:60px;
+  }
+  h1,h2,.brand{font-family:'Fraunces',serif;}
+
+  header{
+    background:var(--hijau-tua);
+    color:var(--krem);
+    padding:22px 18px 26px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    right:-40px;top:-40px;
+    width:160px;height:160px;
+    border-radius:50%;
+    background:radial-gradient(circle, rgba(201,151,46,0.25) 0%, transparent 70%);
+  }
+  .stamp{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    border:1.5px solid var(--emas-muda);
+    border-radius:999px;
+    padding:5px 14px 5px 6px;
+    font-size:12px;
+    letter-spacing:0.06em;
+    color:var(--emas-muda);
+  }
+  .stamp .dot{width:8px;height:8px;border-radius:50%;background:var(--emas-muda);}
+  header h1{
+    margin:12px 0 2px;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:0.01em;
+  }
+  header p{
+    margin:0;
+    font-size:13px;
+    color:#CFE0D3;
+    opacity:0.9;
+  }
+
+  main{max-width:640px;margin:0 auto;padding:16px;}
+
+  .card{
+    background:#fff;
+    border:1px solid var(--garis);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+    box-shadow:0 1px 0 rgba(58,46,34,0.03);
+  }
+  .card h2{
+    font-size:15px;
+    margin:0 0 12px;
+    color:var(--hijau-tua);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h2::before{
+    content:"";
+    width:5px;height:5px;
+    border-radius:1px;
+    background:var(--emas);
+    display:inline-block;
+    transform:rotate(45deg);
+  }
+
+  label{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    color:#7A6F5D;
+    display:block;
+    margin-bottom:5px;
+    margin-top:12px;
+  }
+  label:first-of-type{margin-top:0;}
+  input[type=text], input[type=number]{
+    width:100%;
+    padding:11px 12px;
+    border:1.5px solid var(--garis);
+    border-radius:9px;
+    font-size:15px;
+    font-family:inherit;
+    background:var(--krem);
+    color:var(--coklat);
+  }
+  input:focus{outline:2px solid var(--hijau-tua);outline-offset:1px;}
+
+  .qty-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+  }
+  .qty-box{text-align:center;}
+  .qty-box label{
+    margin:0 0 6px;
+    font-weight:700;
+    color:var(--hijau-tua);
+    font-size:12.5px;
+  }
+  .qty-box input{
+    text-align:center;
+    padding:9px 4px;
+    font-weight:600;
+  }
+
+  .btn{
+    width:100%;
+    padding:13px;
+    border:none;
+    border-radius:9px;
+    font-family:inherit;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:0.01em;
+    cursor:pointer;
+    margin-top:16px;
+  }
+  .btn-tambah{background:var(--hijau-tua);color:var(--krem);}
+  .btn-tambah:active{background:var(--hijau-gelap2);}
+
+  .export-row{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn-sm{
+    flex:1;
+    min-width:100px;
+    padding:11px 8px;
+    border-radius:9px;
+    border:1.5px solid var(--hijau-tua);
+    background:transparent;
+    color:var(--hijau-tua);
+    font-family:inherit;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .btn-sm.emas{border-color:var(--emas);color:#7A5A16;}
+  .btn-sm.hapus{border-color:var(--merah-nota);color:var(--merah-nota);}
+
+  .nota{
+    background:#fff;
+    border:1px dashed var(--garis);
+    border-radius:14px;
+    padding:0;
+    overflow:hidden;
+  }
+  .nota-head{
+    background:var(--krem2);
+    padding:12px 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--garis);
+  }
+  .nota-head span{font-size:12px;color:#7A6F5D;}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12.5px;
+  }
+  th,td{
+    padding:9px 6px;
+    text-align:center;
+    border-bottom:1px solid var(--garis);
+    white-space:nowrap;
+  }
+  th{
+    background:var(--hijau-tua);
+    color:var(--krem);
+    font-weight:600;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    position:sticky;
+    top:0;
+  }
+  td.nama{text-align:left;font-weight:600;white-space:normal;min-width:80px;}
+  td.catatan{text-align:left;white-space:normal;color:#7A6F5D;font-size:11.5px;min-width:70px;}
+  tbody tr:nth-child(even){background:var(--krem);}
+  .col-scroll{overflow-x:auto;}
+  .x-btn{
+    background:none;border:none;color:var(--merah-nota);
+    font-size:16px;cursor:pointer;line-height:1;padding:2px 6px;
+  }
+  tfoot td{
+    background:var(--emas-muda);
+    color:var(--coklat);
+    font-weight:700;
+    border-bottom:none;
+  }
+  tfoot tr.grand td{
+    background:var(--hijau-tua);
+    color:var(--krem);
+    font-size:13px;
+  }
+  .kosong{
+    text-align:center;
+    padding:30px 10px;
+    color:#9A8C74;
+    font-size:13px;
+  }
+  footer{
+    text-align:center;
+    font-size:11px;
+    color:#9A8C74;
+    padding:10px;
+  }
+  #areaCetak{position:absolute;left:-9999px;top:0;width:700px;background:#fff;padding:24px;}
+  #areaCetak h2{font-family:'Fraunces',serif;color:var(--hijau-tua);margin:0 0 2px;font-size:22px;}
+  #areaCetak .sub{font-size:12px;color:#555;margin-bottom:14px;}
+  #areaCetak table{width:100%;border-collapse:collapse;font-size:12px;}
+  #areaCetak th,#areaCetak td{border:1px solid #999;padding:6px 8px;text-align:center;}
+  #areaCetak th{background:var(--hijau-tua);color:#fff;}
+  #areaCetak td.nama{text-align:left;}
+  #areaCetak td.catatan{text-align:left;}
+  #areaCetak tfoot td{background:var(--emas-muda);font-weight:700;}
+  #areaCetak tfoot tr.grand td{background:var(--hijau-tua);color:#fff;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="stamp"><span class="dot"></span> NUMARASA</div>
+  <h1>Numarasa Notes</h1>
+  <p>Buku catatan orderan harian</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Tambah Orderan</h2>
+    <label for="inpNama">Nama Pemesan</label>
+    <input type="text" id="inpNama" placeholder="mis. Bu Ani">
+
+    <label>Jumlah Orderan</label>
+    <div class="qty-grid">
+      <div class="qty-box"><label for="qOng">ONG</label><input type="number" id="qOng" min="0" value="0"></div>
+      <div class="qty-box"><label for="qOg">OG</label><input type="number" id="qOg" min="0" value="0"></div>
+      <div class="qty-box"><label for="qKng">KNG</label><input type="number" id="qKng" min="0" value="0"></div>
+      <div class="qty-box"><label for="qKg">KG</label><input type="number" id="qKg" min="0" value="0"></div>
+    </div>
+
+    <label for="inpCatatan">Catatan (opsional)</label>
+    <input type="text" id="inpCatatan" placeholder="mis. tanpa sambal, ambil sore">
+
+    <button class="btn btn-tambah" onclick="tambahOrder()">+ Tambah ke Nota</button>
+  </div>
+
+  <div class="card">
+    <h2>Unduh &amp; Kelola</h2>
+    <div class="export-row">
+      <button class="btn-sm" onclick="unduhExcel()">📊 Unduh Excel</button>
+      <button class="btn-sm emas" onclick="unduhPDF()">📄 Unduh PDF</button>
+      <button class="btn-sm hapus" onclick="hapusSemua()">🗑 Hapus Semua</button>
+    </div>
+  </div>
+
+  <div class="nota">
+    <div class="nota-head">
+      <strong style="font-family:'Fraunces',serif;color:var(--hijau-tua);">Nota Orderan</strong>
+      <span id="tglHariIni"></span>
+    </div>
+    <div class="col-scroll">
+      <table id="tabelOrder">
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Nama</th>
+            <th>ONG</th>
+            <th>OG</th>
+            <th>KNG</th>
+            <th>KG</th>
+            <th>Catatan</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbodyOrder">
+          <tr id="rowKosong"><td colspan="8" class="kosong">Belum ada orderan. Tambahkan di atas ☝️</td></tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>Subtotal</td>
+            <td></td>
+            <td id="totOng">0</td>
+            <td id="totOg">0</td>
+            <td id="totKng">0</td>
+            <td id="totKg">0</td>
+            <td></td>
+            <td></td>
+          </tr>
+          <tr class="grand">
+            <td colspan="7">TOTAL ORDERAN</td>
+            <td id="totGrand">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div id="areaCetak">
+  <h2>Numarasa Notes</h2>
+  <div class="sub" id="cetakTanggal"></div>
+  <table>
+    <thead>
+      <tr><th>No</th><th>Nama</th><th>ONG</th><th>OG</th><th>KNG</th><th>KG</th><th>Catatan</th></tr>
+    </thead>
+    <tbody id="cetakBody"></tbody>
+    <tfoot>
+      <tr>
+        <td>Subtotal</td><td></td>
+        <td id="cetakOng">0</td><td id="cetakOg">0</td><td id="cetakKng">0</td><td id="cetakKg">0</td>
+        <td></td>
+      </tr>
+      <tr class="grand">
+        <td colspan="6">TOTAL ORDERAN</td><td id="cetakGrand">0</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<footer>Numarasa Notes &middot; dibuat untuk pencatatan orderan Numarasa</footer>
+
+<script>
+let orders = JSON.parse(localStorage.getItem('numarasa_orders') || '[]');
+
+document.getElementById('tglHariIni').textContent = new Date().toLocaleDateString('id-ID', {
+  weekday:'short', day:'numeric', month:'short', year:'numeric'
+});
+
+function simpan(){
+  localStorage.setItem('numarasa_orders', JSON.stringify(orders));
+}
+
+function tambahOrder(){
+  const nama = document.getElementById('inpNama').value.trim();
+  const ong = parseInt(document.getElementById('qOng').value) || 0;
+  const og = parseInt(document.getElementById('qOg').value) || 0;
+  const kng = parseInt(document.getElementById('qKng').value) || 0;
+  const kg = parseInt(document.getElementById('qKg').value) || 0;
+  const catatan = document.getElementById('inpCatatan').value.trim();
+
+  if(!nama){
+    alert('Nama pemesan wajib diisi.');
+    return;
+  }
+  if(ong+og+kng+kg === 0){
+    alert('Isi minimal satu jumlah orderan (ONG/OG/KNG/KG).');
+    return;
+  }
+
+  orders.push({nama, ong, og, kng, kg, catatan});
+  simpan();
+  render();
+
+  document.getElementById('inpNama').value='';
+  document.getElementById('qOng').value=0;
+  document.getElementById('qOg').value=0;
+  document.getElementById('qKng').value=0;
+  document.getElementById('qKg').value=0;
+  document.getElementById('inpCatatan').value='';
+  document.getElementById('inpNama').focus();
+}
+
+function hapusBaris(idx){
+  orders.splice(idx,1);
+  simpan();
+  render();
+}
+
+function hapusSemua(){
+  if(orders.length===0) return;
+  if(confirm('Hapus semua orderan hari ini?')){
+    orders = [];
+    simpan();
+    render();
+  }
+}
+
+function render(){
+  const tbody = document.getElementById('tbodyOrder');
+  tbody.innerHTML='';
+  if(orders.length===0){
+    tbody.innerHTML = '<tr id="rowKosong"><td colspan="8" class="kosong">Belum ada orderan. Tambahkan di atas ☝️</td></tr>';
+  } else {
+    orders.forEach((o,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${i+1}</td>
+        <td class="nama">${escapeHtml(o.nama)}</td>
+        <td>${o.ong||''}</td>
+        <td>${o.og||''}</td>
+        <td>${o.kng||''}</td>
+        <td>${o.kg||''}</td>
+        <td class="catatan">${escapeHtml(o.catatan||'')}</td>
+        <td><button class="x-btn" onclick="hapusBaris(${i})">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  const totOng = orders.reduce((s,o)=>s+(o.ong||0),0);
+  const totOg = orders.reduce((s,o)=>s+(o.og||0),0);
+  const totKng = orders.reduce((s,o)=>s+(o.kng||0),0);
+  const totKg = orders.reduce((s,o)=>s+(o.kg||0),0);
+  document.getElementById('totOng').textContent = totOng;
+  document.getElementById('totOg').textContent = totOg;
+  document.getElementById('totKng').textContent = totKng;
+  document.getElementById('totKg').textContent = totKg;
+  document.getElementById('totGrand').textContent = totOng+totOg+totKng+totKg;
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function unduhExcel(){
+  if(orders.length===0){ alert('Belum ada orderan untuk diunduh.'); return; }
+  const tanggal = new Date().toLocaleDateString('id-ID');
+  const data = [['Nomor','Nama','ONG','OG','KNG','KG','Catatan']];
+  let totOng=0,totOg=0,totKng=0,totKg=0;
+  orders.forEach((o,i)=>{
+    data.push([i+1,o.nama,o.ong,o.og,o.kng,o.kg,o.catatan||'']);
+    totOng+=o.ong; totOg+=o.og; totKng+=o.kng; totKg+=o.kg;
+  });
+  data.push(['','Subtotal',totOng,totOg,totKng,totKg,'']);
+  data.push(['','TOTAL ORDERAN','','','','',totOng+totOg+totKng+totKg]);
+
+  const ws = XLSX.utils.aoa_to_sheet(data);
+  ws['!cols'] = [{wch:6},{wch:20},{wch:6},{wch:6},{wch:6},{wch:6},{wch:24}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Orderan');
+  XLSX.writeFile(wb, `Numarasa_Notes_${tanggal.replace(/\//g,'-')}.xlsx`);
+}
+
+function unduhPDF(){
+  if(orders.length===0){ alert('Belum ada orderan untuk diunduh.'); return; }
+
+  const tanggalTampil = new Date().toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const tanggalFile = new Date().toLocaleDateString('id-ID').replace(/\//g,'-');
+  document.getElementById('cetakTanggal').textContent = `Nota Orderan — ${tanggalTampil}`;
+
+  let totOng=0,totOg=0,totKng=0,totKg=0;
+  const tbody = document.getElementById('cetakBody');
+  tbody.innerHTML = orders.map((o,i)=>{
+    totOng+=o.ong; totOg+=o.og; totKng+=o.kng; totKg+=o.kg;
+    return `<tr>
+      <td>${i+1}</td>
+      <td class="nama">${escapeHtml(o.nama)}</td>
+      <td>${o.ong||''}</td><td>${o.og||''}</td><td>${o.kng||''}</td><td>${o.kg||''}</td>
+      <td class="catatan">${escapeHtml(o.catatan||'')}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('cetakOng').textContent = totOng;
+  document.getElementById('cetakOg').textContent = totOg;
+  document.getElementById('cetakKng').textContent = totKng;
+  document.getElementById('cetakKg').textContent = totKg;
+  document.getElementById('cetakGrand').textContent = totOng+totOg+totKng+totKg;
+
+  const elemen = document.getElementById('areaCetak');
+  const opsi = {
+    margin: 8,
+    filename: `Numarasa_Notes_${tanggalFile}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  const tombol = event.target;
+  const teksAsli = tombol.textContent;
+  tombol.textContent = 'Menyiapkan PDF...';
+  tombol.disabled = true;
+
+  html2pdf().set(opsi).from(elemen).save().then(()=>{
+    tombol.textContent = teksAsli;
+    tombol.disabled = false;
+  }).catch(()=>{
+    tombol.textContent = teksAsli;
+    tombol.disabled = false;
+    alert('Gagal membuat PDF. Pastikan koneksi internet aktif lalu coba lagi.');
+  });
+}
+
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
